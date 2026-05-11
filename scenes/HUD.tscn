@@ -80,12 +80,30 @@ theme_override_font_sizes/font_size = 14
 
 [node name="NextTurnButton" type="Button" parent="TopBar/Margin/Rows/Header"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(164, 36)
+custom_minimum_size = Vector2(150, 36)
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_button")
 theme_override_styles/hover = SubResource("StyleBoxFlat_button")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_button")
 text = "Proximo Turno"
+
+[node name="SaveButton" type="Button" parent="TopBar/Margin/Rows/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(68, 36)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_button")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button")
+text = "Salvar"
+
+[node name="LoadButton" type="Button" parent="TopBar/Margin/Rows/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(78, 36)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_button")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button")
+text = "Carregar"
 
 [node name="ResourceGrid" type="GridContainer" parent="TopBar/Margin/Rows"]
 columns = 8

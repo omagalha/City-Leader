@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://cityleader_main"]
+[gd_scene load_steps=11 format=3 uid="uid://cityleader_main"]
 
 [ext_resource type="Script" path="res://scripts/game_state.gd" id="1_state"]
 [ext_resource type="Script" path="res://scripts/turn_manager.gd" id="2_turn"]
@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" path="res://scenes/HUD.tscn" id="6_hud"]
 [ext_resource type="PackedScene" path="res://scenes/DecisionPanel.tscn" id="7_decision"]
 [ext_resource type="PackedScene" path="res://scenes/EventPopup.tscn" id="8_event_popup"]
+[ext_resource type="Script" path="res://scripts/save_manager.gd" id="9_save"]
+[ext_resource type="PackedScene" path="res://scenes/GameOverPanel.tscn" id="10_game_over"]
 
 [node name="Main" type="Node"]
 
@@ -19,6 +21,9 @@ script = ExtResource("3_event_system")
 
 [node name="TurnManager" type="Node" parent="."]
 script = ExtResource("2_turn")
+
+[node name="SaveManager" type="Node" parent="."]
+script = ExtResource("9_save")
 
 [node name="World" type="Node2D" parent="."]
 
@@ -36,3 +41,5 @@ citizen_scene = ExtResource("5_citizen")
 [node name="DecisionPanel" parent="." instance=ExtResource("7_decision")]
 
 [node name="EventPopup" parent="." instance=ExtResource("8_event_popup")]
+
+[node name="GameOverPanel" parent="." instance=ExtResource("10_game_over")]

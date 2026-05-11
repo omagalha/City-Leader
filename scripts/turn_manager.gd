@@ -75,6 +75,11 @@ func set_game_speed(speed: float) -> void:
 	turns_per_second = speed
 	auto_timer = 0.0
 
+func clear_pending_decision() -> void:
+	waiting_for_decision = false
+	current_decision = {}
+	auto_timer = 0.0
+
 func _should_request_decision() -> bool:
 	if game_state.turn <= 1:
 		return true

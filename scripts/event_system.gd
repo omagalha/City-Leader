@@ -79,6 +79,10 @@ func _event_is_valid(event: Dictionary, state) -> bool:
 		return false
 	if conditions.has("requires_drought") and state.is_drought != bool(conditions["requires_drought"]):
 		return false
+	if conditions.has("requires_flood") and state.is_flood != bool(conditions["requires_flood"]):
+		return false
+	if conditions.has("requires_plague") and state.is_plague != bool(conditions["requires_plague"]):
+		return false
 
 	return randf() < float(event.get("probability", 0.1))
 
@@ -90,3 +94,19 @@ func _find_event_by_id(event_id: String) -> Dictionary:
 
 func schedule_event(event_id: String, on_turn: int) -> void:
 	scheduled_events[on_turn] = event_id
+
+func get_save_data() -> Dictionary:
+	return {
+		"recent_events": recent_events,
+		"scheduled_events": scheduled_events
+	}
+
+func load_save_data(data: Dictionary) -> void:
+	recent_events.clear()
+	for event_id in data.get("recent_events", []):
+		recent_events.append(str(event_id))
+
+	scheduled_events.clear()
+	var saved_scheduled: Dictionary = data.get("scheduled_events", {})
+	for key in saved_scheduled.keys():
+		scheduled_events[int(key)] = str(saved_scheduled[key])

@@ -53,6 +53,30 @@ func _ready() -> void:
 	recalculate_income()
 	emit_signal("resources_changed")
 
+func reset_state() -> void:
+	current_era = Era.TRIBE
+	year = 1
+	turn = 0
+	population = 10
+	food = 100.0
+	water = 100.0
+	gold = 50.0
+	happiness = 70.0
+	loyalty = 80.0
+	health = 80.0
+	tax_rate = 0.10
+	food_production = 5.0
+	water_production = 3.0
+	is_drought = false
+	is_plague = false
+	is_flood = false
+	coup_risk = 0.0
+	ended = false
+	recalculate_income()
+	emit_signal("era_changed", get_era_name())
+	emit_signal("population_changed", population)
+	emit_signal("resources_changed")
+
 func advance_turn() -> void:
 	if ended:
 		return
@@ -157,3 +181,47 @@ func get_era_name() -> String:
 
 func get_era_progress() -> float:
 	return clamp(float(population) / float(POP_TO_NEXT_ERA[current_era]), 0.0, 1.0)
+
+func get_save_data() -> Dictionary:
+	return {
+		"current_era": int(current_era),
+		"year": year,
+		"turn": turn,
+		"population": population,
+		"food": food,
+		"water": water,
+		"gold": gold,
+		"happiness": happiness,
+		"loyalty": loyalty,
+		"health": health,
+		"tax_rate": tax_rate,
+		"food_production": food_production,
+		"water_production": water_production,
+		"is_drought": is_drought,
+		"is_plague": is_plague,
+		"is_flood": is_flood,
+		"ended": ended
+	}
+
+func load_save_data(data: Dictionary) -> void:
+	current_era = int(data.get("current_era", Era.TRIBE)) as Era
+	year = int(data.get("year", 1))
+	turn = int(data.get("turn", 0))
+	population = int(data.get("population", 10))
+	food = float(data.get("food", 100.0))
+	water = float(data.get("water", 100.0))
+	gold = float(data.get("gold", 50.0))
+	happiness = float(data.get("happiness", 70.0))
+	loyalty = float(data.get("loyalty", 80.0))
+	health = float(data.get("health", 80.0))
+	tax_rate = float(data.get("tax_rate", 0.10))
+	food_production = float(data.get("food_production", 5.0))
+	water_production = float(data.get("water_production", 3.0))
+	is_drought = bool(data.get("is_drought", false))
+	is_plague = bool(data.get("is_plague", false))
+	is_flood = bool(data.get("is_flood", false))
+	ended = bool(data.get("ended", false))
+	recalculate_income()
+	emit_signal("era_changed", get_era_name())
+	emit_signal("population_changed", population)
+	emit_signal("resources_changed")

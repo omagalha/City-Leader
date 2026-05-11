@@ -64,7 +64,18 @@
     "min_era": "Aldeia",
     "probability": 0.07,
     "weight": 0.9,
+    "conditions": { "requires_flood": false },
     "immediate_effects": { "flood": true, "food": -30, "happiness": -20, "water": 40 }
+  },
+  {
+    "id": "flood_ends",
+    "title": "As Aguas Baixaram",
+    "description": "A enchente recuou. A lama ainda cobre os caminhos, mas os campos podem respirar outra vez.",
+    "min_era": "Aldeia",
+    "probability": 0.18,
+    "weight": 1.4,
+    "conditions": { "requires_flood": true },
+    "immediate_effects": { "flood": false, "food": 20, "happiness": 8 }
   },
   {
     "id": "merchants_arrive",

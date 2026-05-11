@@ -2,12 +2,15 @@ extends CanvasLayer
 
 @onready var game_state = get_tree().get_first_node_in_group("game_state")
 @onready var turn_manager = get_node("../TurnManager")
+@onready var save_manager = get_node("../SaveManager")
 @onready var title_label: Label = %TitleLabel
 @onready var meta_label: Label = %MetaLabel
 @onready var status_label: Label = %StatusLabel
 @onready var objective_label: Label = %ObjectiveLabel
 @onready var era_bar: ProgressBar = %EraProgress
 @onready var next_button: Button = %NextTurnButton
+@onready var save_button: Button = %SaveButton
+@onready var load_button: Button = %LoadButton
 
 @onready var population_value: Label = %PopulationValue
 @onready var food_bar: ProgressBar = %FoodBar
@@ -22,6 +25,8 @@ var history: Array[String] = []
 
 func _ready() -> void:
 	next_button.pressed.connect(_on_next_turn_pressed)
+	save_button.pressed.connect(_on_save_pressed)
+	load_button.pressed.connect(_on_load_pressed)
 
 	if game_state:
 		game_state.resources_changed.connect(update)
@@ -34,6 +39,12 @@ func _ready() -> void:
 		turn_manager.decision_resolved.connect(_on_decision_resolved)
 		turn_manager.event_triggered.connect(_on_event_triggered)
 		turn_manager.quiet_turn.connect(_on_quiet_turn)
+
+	if save_manager:
+		save_manager.game_saved.connect(func(): _add_history("Jogo salvo."))
+		save_manager.game_loaded.connect(_on_game_loaded)
+		save_manager.save_failed.connect(func(reason): _add_history("Save falhou: %s" % reason))
+		save_manager.load_failed.connect(func(reason): _add_history("Load falhou: %s" % reason))
 
 	_add_history("Ano 1: sua lideranca comeca.")
 	update()
@@ -81,6 +92,14 @@ func _on_next_turn_pressed() -> void:
 		turn_manager.next_turn()
 		update()
 
+func _on_save_pressed() -> void:
+	if save_manager:
+		save_manager.save_game()
+
+func _on_load_pressed() -> void:
+	if save_manager:
+		save_manager.load_game()
+
 func _on_decision_required(_decision: Dictionary) -> void:
 	next_button.disabled = true
 
@@ -96,6 +115,11 @@ func _on_quiet_turn(summary: String) -> void:
 
 func _on_era_changed(new_era: String) -> void:
 	_add_history("Ano %d: a cidade entra na era %s." % [game_state.year, new_era])
+	update()
+
+func _on_game_loaded() -> void:
+	next_button.disabled = game_state.ended
+	_add_history("Jogo carregado.")
 	update()
 
 func _unlock_turn_button() -> void:
