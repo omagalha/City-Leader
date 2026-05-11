@@ -11,6 +11,8 @@ var buildings: Array[Node2D] = []
 var walkable_points: Array[Vector2] = []
 var city_bounds := Rect2(Vector2(-420, -190), Vector2(840, 380))
 var texture_cache: Dictionary = {}
+var buildings_root: Node2D
+var visual_era := "Tribo"
 
 @onready var game_state = get_tree().get_first_node_in_group("game_state")
 
@@ -18,19 +20,30 @@ func _ready() -> void:
 	add_to_group("city_renderer")
 	_generate_walkable_points()
 	_build_ground()
+	buildings_root = Node2D.new()
+	buildings_root.name = "Buildings"
+	add_child(buildings_root)
 
 	if game_state:
 		game_state.resources_changed.connect(_on_resources_changed)
 		game_state.era_changed.connect(_on_era_changed)
 		game_state.population_changed.connect(_on_population_changed)
 
-	_build_era_city(game_state.get_era_name() if game_state else "Tribo")
+	_rebuild_city_for_era(game_state.get_era_name() if game_state else "Tribo")
 
 func _draw() -> void:
 	draw_rect(city_bounds.grow(20.0), Color(0.12, 0.23, 0.16), true)
 	draw_rect(city_bounds.grow(18.0), Color(0.20, 0.38, 0.24), false, 4.0)
 	draw_line(Vector2(city_bounds.position.x - 8.0, 132), Vector2(city_bounds.end.x + 8.0, 132), Color(0.18, 0.38, 0.62), 26.0)
 	draw_line(Vector2(city_bounds.position.x - 8.0, 127), Vector2(city_bounds.end.x + 8.0, 127), Color(0.35, 0.62, 0.84), 6.0)
+	if _era_index(visual_era) >= _era_index("Vila"):
+		draw_line(Vector2(-300, -8), Vector2(300, -8), Color(0.42, 0.32, 0.22), 18.0)
+		draw_line(Vector2(-12, -150), Vector2(-12, 90), Color(0.42, 0.32, 0.22), 16.0)
+	if _era_index(visual_era) >= _era_index("Cidade"):
+		draw_line(Vector2(-320, -10), Vector2(320, -10), Color(0.36, 0.37, 0.36), 10.0)
+		draw_line(Vector2(-12, -160), Vector2(-12, 96), Color(0.36, 0.37, 0.36), 9.0)
+	if _era_index(visual_era) >= _era_index("Reino"):
+		draw_rect(Rect2(Vector2(-365, -172), Vector2(730, 280)), Color(0.42, 0.42, 0.46), false, 6.0)
 
 func _build_ground() -> void:
 	var ground := Node2D.new()
@@ -71,45 +84,68 @@ func _generate_walkable_points() -> void:
 func get_random_walkable_point() -> Vector2:
 	return walkable_points.pick_random() if not walkable_points.is_empty() else Vector2.ZERO
 
+func _rebuild_city_for_era(era: String) -> void:
+	visual_era = era
+	for building in buildings:
+		building.queue_free()
+	buildings.clear()
+	_build_era_city("Tribo")
+	if _era_index(era) >= _era_index("Aldeia"):
+		_build_era_city("Aldeia")
+	if _era_index(era) >= _era_index("Vila"):
+		_build_era_city("Vila")
+	if _era_index(era) >= _era_index("Cidade"):
+		_build_era_city("Cidade")
+	if _era_index(era) >= _era_index("Reino"):
+		_build_era_city("Reino")
+	if _era_index(era) >= _era_index("Metropole"):
+		_build_era_city("Metropole")
+	queue_redraw()
+
 func _build_era_city(era: String) -> void:
 	match era:
 		"Tribo":
 			_place_buildings([
 				{"type": "Fogueira", "pos": Vector2(0, 0)},
-				{"type": "Cabana", "pos": Vector2(-95, 35)},
-				{"type": "Cabana", "pos": Vector2(85, 28)},
-				{"type": "Cabana", "pos": Vector2(-30, -66)}
+				{"type": "Cabana", "pos": Vector2(-96, 42)},
+				{"type": "Cabana", "pos": Vector2(88, 34)},
+				{"type": "Cabana", "pos": Vector2(-42, -66)}
 			])
 			_spawn_citizens(5)
 		"Aldeia":
 			_place_buildings([
-				{"type": "Casa", "pos": Vector2(-140, 35)},
-				{"type": "Poco", "pos": Vector2(0, 0)},
-				{"type": "Fazenda", "pos": Vector2(170, 70)}
+				{"type": "Casa", "pos": Vector2(-184, -36)},
+				{"type": "Casa", "pos": Vector2(154, -42)},
+				{"type": "Poco", "pos": Vector2(-4, 54)},
+				{"type": "Fazenda", "pos": Vector2(214, 78)},
+				{"type": "Fazenda", "pos": Vector2(-245, 82)}
 			])
 			_spawn_citizens(10)
 		"Vila":
 			_place_buildings([
-				{"type": "Mercado", "pos": Vector2(0, -45), "size": Vector2(76, 58)},
-				{"type": "Armazem", "pos": Vector2(-215, -20), "size": Vector2(70, 58)}
+				{"type": "Mercado", "pos": Vector2(0, -48)},
+				{"type": "Armazem", "pos": Vector2(-260, -42)},
+				{"type": "Casa", "pos": Vector2(260, -42)}
 			])
 			_spawn_citizens(20)
 		"Cidade":
 			_place_buildings([
-				{"type": "Prefeitura", "pos": Vector2(0, -140), "size": Vector2(100, 82)},
-				{"type": "Quartel", "pos": Vector2(205, -80), "size": Vector2(84, 66)}
+				{"type": "Prefeitura", "pos": Vector2(0, -148)},
+				{"type": "Quartel", "pos": Vector2(250, -118)},
+				{"type": "Armazem", "pos": Vector2(-250, -118)}
 			])
 			_spawn_citizens(35)
 		"Reino":
 			_place_buildings([
-				{"type": "Castelo", "pos": Vector2(0, -190), "size": Vector2(140, 104)},
-				{"type": "Porto", "pos": Vector2(295, 78), "size": Vector2(110, 54)}
+				{"type": "Castelo", "pos": Vector2(0, -198)},
+				{"type": "Porto", "pos": Vector2(320, 102)}
 			])
 			_spawn_citizens(50)
 		"Metropole":
 			_place_buildings([
-				{"type": "Torre", "pos": Vector2(-70, -205), "size": Vector2(82, 160)},
-				{"type": "Fabrica", "pos": Vector2(190, -20), "size": Vector2(116, 82)}
+				{"type": "Torre", "pos": Vector2(-126, -205)},
+				{"type": "Torre", "pos": Vector2(104, -205)},
+				{"type": "Fabrica", "pos": Vector2(272, 28)}
 			])
 			_spawn_citizens(60)
 
@@ -123,7 +159,7 @@ func _place_buildings(layout: Array) -> void:
 		var building := _make_kenney_building(label)
 		building.position = entry["pos"]
 		building.name = building_id
-		add_child(building)
+		buildings_root.add_child(building)
 		buildings.append(building)
 
 func _make_kenney_building(label_text: String) -> Node2D:
@@ -232,7 +268,11 @@ func _on_resources_changed() -> void:
 		modulate = Color.WHITE
 
 func _on_era_changed(new_era: String) -> void:
-	_build_era_city(new_era)
+	_rebuild_city_for_era(new_era)
+
+func _era_index(era: String) -> int:
+	var era_order := ["Tribo", "Aldeia", "Vila", "Cidade", "Reino", "Metropole"]
+	return max(0, era_order.find(era))
 
 func _on_population_changed(new_pop: int) -> void:
 	var target: int = min(max(5, int(new_pop / 12.0)), MAX_CITIZENS)

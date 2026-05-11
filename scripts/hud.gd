@@ -74,7 +74,7 @@ func update() -> void:
 	status_label.text = "Crises: %s" % (", ".join(flags) if not flags.is_empty() else "nenhuma")
 
 func _next_population_goal() -> int:
-	return int(game_state.ERA_THRESHOLDS[game_state.current_era])
+	return int(game_state.POP_TO_NEXT_ERA[game_state.current_era])
 
 func _on_next_turn_pressed() -> void:
 	if turn_manager:

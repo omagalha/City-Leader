@@ -16,7 +16,7 @@ const ERA_NAMES := {
 	Era.METROPOLIS: "Metropole"
 }
 
-const ERA_THRESHOLDS := {
+const POP_TO_NEXT_ERA := {
 	Era.TRIBE: 50,
 	Era.VILLAGE: 200,
 	Era.TOWN: 1000,
@@ -108,7 +108,7 @@ func _apply_happiness_decay() -> void:
 
 func _check_era_advance() -> void:
 	var next_era := current_era + 1
-	if next_era <= Era.METROPOLIS and population >= ERA_THRESHOLDS[current_era]:
+	if next_era <= Era.METROPOLIS and population >= POP_TO_NEXT_ERA[current_era]:
 		current_era = next_era as Era
 		emit_signal("era_changed", ERA_NAMES[current_era])
 
@@ -156,4 +156,4 @@ func get_era_name() -> String:
 	return ERA_NAMES[current_era]
 
 func get_era_progress() -> float:
-	return clamp(float(population) / float(ERA_THRESHOLDS[current_era]), 0.0, 1.0)
+	return clamp(float(population) / float(POP_TO_NEXT_ERA[current_era]), 0.0, 1.0)

@@ -19,5 +19,5 @@ mono_crash.*.json
 
 # Local duplicate/source asset folders kept outside the committed game build.
 city-leader/
-{scenes,scripts,data,assets/
+[{]scenes,scripts,data,assets/
 assets/kenney/
