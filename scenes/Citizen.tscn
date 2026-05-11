@@ -9,7 +9,7 @@ script = ExtResource("1_citizen")
 path_desired_distance = 6.0
 target_desired_distance = 6.0
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 texture_filter = 1
-position = Vector2(0, -15)
-scale = Vector2(2.1, 2.1)
+position = Vector2(0, -28)
+scale = Vector2(0.08, 0.08)

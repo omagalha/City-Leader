@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://cityleader_main"]
+[gd_scene load_steps=12 format=3 uid="uid://cityleader_main"]
 
 [ext_resource type="Script" path="res://scripts/game_state.gd" id="1_state"]
 [ext_resource type="Script" path="res://scripts/turn_manager.gd" id="2_turn"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/EventPopup.tscn" id="8_event_popup"]
 [ext_resource type="Script" path="res://scripts/save_manager.gd" id="9_save"]
 [ext_resource type="PackedScene" path="res://scenes/GameOverPanel.tscn" id="10_game_over"]
+[ext_resource type="PackedScene" path="res://scenes/RainOverlay.tscn" id="11_rain"]
 
 [node name="Main" type="Node"]
 
@@ -35,6 +36,8 @@ enabled = true
 [node name="CityRenderer" type="Node2D" parent="World"]
 script = ExtResource("4_city")
 citizen_scene = ExtResource("5_citizen")
+
+[node name="RainOverlay" parent="World" instance=ExtResource("11_rain")]
 
 [node name="HUD" parent="." instance=ExtResource("6_hud")]
 

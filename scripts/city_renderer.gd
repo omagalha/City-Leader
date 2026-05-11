@@ -1,10 +1,17 @@
 extends Node2D
 
+signal build_mode_changed(enabled: bool)
+
 @export var citizen_scene: PackedScene
 
 const MAX_CITIZENS := 60
 const TOWN_TILES := "res://assets/game/tiny-town/tile_%04d.png"
 const DUNGEON_TILES := "res://assets/game/tiny-dungeon/tile_%04d.png"
+const TOWER_DEFENSE_TILES := "res://assets/imported/buildings/tower_defense/png/Retina/towerDefense_tile%03d.png"
+const BuildingPlacementScript = preload("res://scripts/building_placement.gd")
+const BUILD_COST := 15.0
+const BUILD_FOOTPRINT := Vector2i(2, 2)
+const BUILD_CELL_SIZE := Vector2i(32, 32)
 
 var citizens: Array[Node2D] = []
 var buildings: Array[Node2D] = []
@@ -12,7 +19,17 @@ var walkable_points: Array[Vector2] = []
 var city_bounds := Rect2(Vector2(-420, -190), Vector2(840, 380))
 var texture_cache: Dictionary = {}
 var buildings_root: Node2D
+var placement_grid
+var placement_preview: Node2D
+var placement_preview_cell := Vector2i.ZERO
 var visual_era := "Tribo"
+var build_mode := false
+var buildable_index := 0
+var buildables := [
+	{"name": "Posto", "tile": 249, "footprint": BUILD_FOOTPRINT, "scale": 0.46, "gold_cost": BUILD_COST, "effect": "+1.2 saude por turno; reduz dano de epidemia"},
+	{"name": "Torre", "tile": 250, "footprint": BUILD_FOOTPRINT, "scale": 0.46, "gold_cost": BUILD_COST, "effect": "+0.8 lealdade por turno; reduz risco de golpe"},
+	{"name": "Base", "tile": 180, "footprint": BUILD_FOOTPRINT, "scale": 0.46, "gold_cost": BUILD_COST, "effect": "+1.4 comida, +0.6 agua, +0.8 ouro e +120 armazenamento"}
+]
 
 @onready var game_state = get_tree().get_first_node_in_group("game_state")
 
@@ -23,6 +40,8 @@ func _ready() -> void:
 	buildings_root = Node2D.new()
 	buildings_root.name = "Buildings"
 	add_child(buildings_root)
+	_setup_placement_grid()
+	_build_placement_preview()
 
 	if game_state:
 		game_state.resources_changed.connect(_on_resources_changed)
@@ -44,6 +63,31 @@ func _draw() -> void:
 		draw_line(Vector2(-12, -160), Vector2(-12, 96), Color(0.36, 0.37, 0.36), 9.0)
 	if _era_index(visual_era) >= _era_index("Reino"):
 		draw_rect(Rect2(Vector2(-365, -172), Vector2(730, 280)), Color(0.42, 0.42, 0.46), false, 6.0)
+	if build_mode:
+		_draw_build_grid()
+
+func _process(_delta: float) -> void:
+	if build_mode:
+		_update_placement_preview()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not build_mode:
+		return
+
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			set_build_mode(false)
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_TAB:
+			_cycle_buildable()
+			get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_try_place_current_building()
+			get_viewport().set_input_as_handled()
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			set_build_mode(false)
+			get_viewport().set_input_as_handled()
 
 func _build_ground() -> void:
 	var ground := Node2D.new()
@@ -87,8 +131,13 @@ func get_random_walkable_point() -> Vector2:
 func _rebuild_city_for_era(era: String) -> void:
 	visual_era = era
 	for building in buildings:
-		building.queue_free()
-	buildings.clear()
+		if not building.name.begins_with("Player_"):
+			building.queue_free()
+	buildings = buildings.filter(func(building): return building.name.begins_with("Player_"))
+	if placement_grid:
+		placement_grid.occupied_cells.clear()
+		for building in buildings:
+			_occupy_building_node(building)
 	_build_era_city("Tribo")
 	if _era_index(era) >= _era_index("Aldeia"):
 		_build_era_city("Aldeia")
@@ -159,8 +208,10 @@ func _place_buildings(layout: Array) -> void:
 		var building := _make_kenney_building(label)
 		building.position = entry["pos"]
 		building.name = building_id
+		building.set_meta("footprint", Vector2i(2, 2))
 		buildings_root.add_child(building)
 		buildings.append(building)
+		_occupy_building_node(building)
 
 func _make_kenney_building(label_text: String) -> Node2D:
 	var node := Node2D.new()
@@ -278,3 +329,147 @@ func _on_population_changed(new_pop: int) -> void:
 	var target: int = min(max(5, int(new_pop / 12.0)), MAX_CITIZENS)
 	if target > citizens.size():
 		_spawn_citizens(target - citizens.size())
+
+func set_build_mode(enabled: bool) -> void:
+	if build_mode == enabled:
+		return
+	build_mode = enabled
+	if placement_preview:
+		placement_preview.visible = enabled
+	queue_redraw()
+	build_mode_changed.emit(enabled)
+
+func _setup_placement_grid() -> void:
+	placement_grid = BuildingPlacementScript.new()
+	placement_grid.name = "BuildingPlacement"
+	add_child(placement_grid)
+	var min_cell := Vector2i(
+		floori(city_bounds.position.x / float(BUILD_CELL_SIZE.x)),
+		floori(city_bounds.position.y / float(BUILD_CELL_SIZE.y))
+	)
+	var max_cell := Vector2i(
+		ceili(city_bounds.end.x / float(BUILD_CELL_SIZE.x)),
+		ceili(city_bounds.end.y / float(BUILD_CELL_SIZE.y))
+	)
+	placement_grid.configure(BUILD_CELL_SIZE, Rect2i(min_cell, max_cell - min_cell))
+
+func _build_placement_preview() -> void:
+	placement_preview = Node2D.new()
+	placement_preview.name = "PlacementPreview"
+	placement_preview.z_index = 70
+	placement_preview.visible = false
+	add_child(placement_preview)
+	_refresh_placement_preview_sprite()
+
+func _refresh_placement_preview_sprite() -> void:
+	if not placement_preview:
+		return
+
+	for child in placement_preview.get_children():
+		child.queue_free()
+
+	var data: Dictionary = buildables[buildable_index]
+	var sprite := Sprite2D.new()
+	sprite.name = "PreviewSprite"
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.texture = _tower_defense_texture(int(data["tile"]))
+	sprite.scale = Vector2(float(data["scale"]), float(data["scale"]))
+	sprite.modulate = Color(1.0, 1.0, 1.0, 0.62)
+	placement_preview.add_child(sprite)
+
+func _update_placement_preview() -> void:
+	if not placement_grid or not placement_preview:
+		return
+
+	var data: Dictionary = buildables[buildable_index]
+	var footprint: Vector2i = data["footprint"]
+	placement_preview_cell = placement_grid.nearest_free_cell(get_global_mouse_position(), footprint, 0)
+	placement_preview.position = _world_center_for_cell(placement_preview_cell, footprint)
+	var valid := _can_place_current_building(placement_preview_cell)
+	placement_preview.modulate = Color(0.45, 1.0, 0.58, 1.0) if valid else Color(1.0, 0.28, 0.24, 1.0)
+	queue_redraw()
+
+func _try_place_current_building() -> void:
+	if not _can_place_current_building(placement_preview_cell):
+		return
+
+	var data: Dictionary = buildables[buildable_index]
+	var footprint: Vector2i = data["footprint"]
+	var building_id := "Player_%s_%d" % [data["name"], buildings.size()]
+	if not placement_grid.occupy(placement_preview_cell, footprint, building_id):
+		return
+
+	if game_state:
+		game_state.apply_effects({"gold": -float(data["gold_cost"])})
+		if game_state.has_method("register_building_effect"):
+			game_state.register_building_effect(str(data["name"]))
+
+	var building := _make_tower_defense_building(data)
+	building.name = building_id
+	building.position = _world_center_for_cell(placement_preview_cell, footprint)
+	building.set_meta("footprint", footprint)
+	building.set_meta("building_type", str(data["name"]))
+	buildings_root.add_child(building)
+	buildings.append(building)
+	_update_placement_preview()
+
+func _occupy_building_node(building: Node2D) -> void:
+	if not placement_grid:
+		return
+	var footprint: Vector2i = building.get_meta("footprint", Vector2i(2, 2))
+	placement_grid.occupy(_cell_origin_for_position(building.position, footprint), footprint, building.name)
+
+func _can_place_current_building(cell: Vector2i) -> bool:
+	var data: Dictionary = buildables[buildable_index]
+	if game_state and game_state.gold < float(data["gold_cost"]):
+		return false
+	return placement_grid and placement_grid.can_place(cell, data["footprint"])
+
+func _make_tower_defense_building(data: Dictionary) -> Node2D:
+	var node := Node2D.new()
+	node.z_index = 8
+	var sprite := Sprite2D.new()
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.texture = _tower_defense_texture(int(data["tile"]))
+	sprite.scale = Vector2(float(data["scale"]), float(data["scale"]))
+	node.add_child(sprite)
+	return node
+
+func _tower_defense_texture(tile_index: int) -> Texture2D:
+	var key := "tower_defense_%d" % tile_index
+	if texture_cache.has(key):
+		return texture_cache[key]
+
+	var texture: Texture2D = _load_texture(TOWER_DEFENSE_TILES % tile_index)
+	texture_cache[key] = texture
+	return texture
+
+func _world_center_for_cell(cell: Vector2i, footprint: Vector2i) -> Vector2:
+	return Vector2(
+		(cell.x + footprint.x * 0.5) * BUILD_CELL_SIZE.x,
+		(cell.y + footprint.y * 0.5) * BUILD_CELL_SIZE.y
+	)
+
+func _cell_origin_for_position(world_position: Vector2, footprint: Vector2i) -> Vector2i:
+	var center_cell: Vector2i = placement_grid.world_to_cell(world_position)
+	return center_cell - Vector2i(floori(footprint.x * 0.5), floori(footprint.y * 0.5))
+
+func _cycle_buildable() -> void:
+	buildable_index = (buildable_index + 1) % buildables.size()
+	_refresh_placement_preview_sprite()
+	_update_placement_preview()
+
+func _draw_build_grid() -> void:
+	var cell_w := float(BUILD_CELL_SIZE.x)
+	var cell_h := float(BUILD_CELL_SIZE.y)
+	for x in range(int(city_bounds.position.x), int(city_bounds.end.x) + 1, BUILD_CELL_SIZE.x):
+		draw_line(Vector2(x, city_bounds.position.y), Vector2(x, city_bounds.end.y), Color(1.0, 1.0, 1.0, 0.08), 1.0)
+	for y in range(int(city_bounds.position.y), int(city_bounds.end.y) + 1, BUILD_CELL_SIZE.y):
+		draw_line(Vector2(city_bounds.position.x, y), Vector2(city_bounds.end.x, y), Color(1.0, 1.0, 1.0, 0.08), 1.0)
+	var data: Dictionary = buildables[buildable_index]
+	var footprint: Vector2i = data["footprint"]
+	var origin := Vector2(placement_preview_cell.x * cell_w, placement_preview_cell.y * cell_h)
+	var size := Vector2(footprint.x * cell_w, footprint.y * cell_h)
+	var color := Color(0.35, 1.0, 0.46, 0.2) if _can_place_current_building(placement_preview_cell) else Color(1.0, 0.2, 0.18, 0.22)
+	draw_rect(Rect2(origin, size), color, true)
+	draw_rect(Rect2(origin, size), color.lightened(0.35), false, 2.0)

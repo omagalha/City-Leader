@@ -11,6 +11,7 @@ extends CanvasLayer
 @onready var next_button: Button = %NextTurnButton
 @onready var save_button: Button = %SaveButton
 @onready var load_button: Button = %LoadButton
+@onready var build_button: Button = %BuildButton
 
 @onready var population_value: Label = %PopulationValue
 @onready var food_bar: ProgressBar = %FoodBar
@@ -27,6 +28,7 @@ func _ready() -> void:
 	next_button.pressed.connect(_on_next_turn_pressed)
 	save_button.pressed.connect(_on_save_pressed)
 	load_button.pressed.connect(_on_load_pressed)
+	build_button.toggled.connect(_on_build_toggled)
 
 	if game_state:
 		game_state.resources_changed.connect(update)
@@ -38,7 +40,10 @@ func _ready() -> void:
 		turn_manager.decision_required.connect(_on_decision_required)
 		turn_manager.decision_resolved.connect(_on_decision_resolved)
 		turn_manager.event_triggered.connect(_on_event_triggered)
-		turn_manager.quiet_turn.connect(_on_quiet_turn)
+
+	var city_renderer = get_tree().get_first_node_in_group("city_renderer")
+	if city_renderer and city_renderer.has_signal("build_mode_changed"):
+		city_renderer.build_mode_changed.connect(_on_build_mode_changed)
 
 	if save_manager:
 		save_manager.game_saved.connect(func(): _add_history("Jogo salvo."))
@@ -61,8 +66,10 @@ func update() -> void:
 	]
 
 	population_value.text = str(game_state.population)
-	food_bar.value = clamp(game_state.food, 0.0, 100.0)
-	water_bar.value = clamp(game_state.water, 0.0, 100.0)
+	food_bar.max_value = game_state.storage_capacity
+	water_bar.max_value = game_state.storage_capacity
+	food_bar.value = game_state.food
+	water_bar.value = game_state.water
 	gold_value.text = "%.0f" % game_state.gold
 	happiness_bar.value = game_state.happiness
 	loyalty_bar.value = game_state.loyalty
@@ -82,7 +89,9 @@ func update() -> void:
 		flags.append("Enchente")
 	if game_state.is_plague:
 		flags.append("Epidemia")
-	status_label.text = "Crises: %s" % (", ".join(flags) if not flags.is_empty() else "nenhuma")
+	var crisis_text := ", ".join(flags) if not flags.is_empty() else "nenhuma"
+	var building_text: String = game_state.get_building_summary() if game_state.has_method("get_building_summary") else "nenhuma"
+	status_label.text = "Crises: %s | Estruturas: %s" % [crisis_text, building_text]
 
 func _next_population_goal() -> int:
 	return int(game_state.POP_TO_NEXT_ERA[game_state.current_era])
@@ -100,6 +109,15 @@ func _on_load_pressed() -> void:
 	if save_manager:
 		save_manager.load_game()
 
+func _on_build_toggled(enabled: bool) -> void:
+	var city_renderer = get_tree().get_first_node_in_group("city_renderer")
+	if city_renderer and city_renderer.has_method("set_build_mode"):
+		city_renderer.set_build_mode(enabled)
+	_add_history("Modo construcao %s." % ("ativo" if enabled else "desativado"))
+
+func _on_build_mode_changed(enabled: bool) -> void:
+	build_button.set_pressed_no_signal(enabled)
+
 func _on_decision_required(_decision: Dictionary) -> void:
 	next_button.disabled = true
 
@@ -109,9 +127,6 @@ func _on_decision_resolved(option: Dictionary) -> void:
 
 func _on_event_triggered(event: Dictionary) -> void:
 	_add_history("Turno %d: %s" % [game_state.turn, event.get("title", "Um evento ocorreu.")])
-
-func _on_quiet_turn(summary: String) -> void:
-	_add_history("Turno %d: %s" % [game_state.turn, summary])
 
 func _on_era_changed(new_era: String) -> void:
 	_add_history("Ano %d: a cidade entra na era %s." % [game_state.year, new_era])

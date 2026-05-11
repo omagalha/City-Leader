@@ -21,3 +21,6 @@ mono_crash.*.json
 city-leader/
 [{]scenes,scripts,data,assets/
 assets/kenney/
+_deliverables/
+_external/
+assets/reference/
