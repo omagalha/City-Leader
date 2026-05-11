@@ -1,0 +1,97 @@
+[
+  {
+    "id": "drought_begins",
+    "title": "Seca Devastadora",
+    "description": "O ceu nao abre faz semanas. Os rios estao secando e a colheita esta comprometida.",
+    "min_era": "Tribo",
+    "probability": 0.08,
+    "weight": 1.0,
+    "conditions": { "requires_drought": false },
+    "immediate_effects": { "drought": true, "food": -20, "happiness": -10 }
+  },
+  {
+    "id": "drought_ends",
+    "title": "As Chuvas Voltaram",
+    "description": "As nuvens finalmente chegaram. O povo celebra nas ruas com a volta da chuva.",
+    "min_era": "Tribo",
+    "probability": 0.15,
+    "weight": 1.5,
+    "conditions": { "requires_drought": true },
+    "immediate_effects": { "drought": false, "food": 30, "happiness": 15, "water": 50 }
+  },
+  {
+    "id": "great_harvest",
+    "title": "Colheita Abundante",
+    "description": "As condicoes foram perfeitas. Os celeiros estao cheios de comida.",
+    "min_era": "Tribo",
+    "probability": 0.12,
+    "weight": 1.2,
+    "immediate_effects": { "food": 80, "happiness": 10 }
+  },
+  {
+    "id": "new_settlers",
+    "title": "Novos Colonos Chegam",
+    "description": "Um grupo de familias de terras distantes quer se estabelecer em sua cidade.",
+    "min_era": "Tribo",
+    "probability": 0.11,
+    "weight": 1.4,
+    "immediate_effects": { "population": 15, "food": -20 }
+  },
+  {
+    "id": "festival",
+    "title": "Festival da Colheita",
+    "description": "O povo propoe um festival para celebrar os bons tempos.",
+    "min_era": "Tribo",
+    "probability": 0.09,
+    "weight": 1.1,
+    "conditions": { "min_happiness": 50 },
+    "immediate_effects": { "happiness": 20, "gold": -30, "loyalty": 10 }
+  },
+  {
+    "id": "plague_outbreak",
+    "title": "Surto de Doenca",
+    "description": "Uma doenca misteriosa esta se espalhando pela populacao.",
+    "min_era": "Aldeia",
+    "probability": 0.06,
+    "weight": 0.8,
+    "conditions": { "max_happiness": 70 },
+    "immediate_effects": { "plague": true, "health": -20, "happiness": -15 }
+  },
+  {
+    "id": "flood",
+    "title": "Enchente",
+    "description": "As chuvas excessivas inundaram os campos e algumas casas foram destruidas.",
+    "min_era": "Aldeia",
+    "probability": 0.07,
+    "weight": 0.9,
+    "immediate_effects": { "flood": true, "food": -30, "happiness": -20, "water": 40 }
+  },
+  {
+    "id": "merchants_arrive",
+    "title": "Mercadores Chegam",
+    "description": "Uma caravana de mercadores chegou oferecendo comercio e noticias do exterior.",
+    "min_era": "Aldeia",
+    "probability": 0.10,
+    "weight": 1.3,
+    "immediate_effects": { "gold": 50, "happiness": 5 }
+  },
+  {
+    "id": "coup_attempt",
+    "title": "Tentativa de Golpe",
+    "description": "Um general ambicioso esta reunindo apoio para tomar o poder.",
+    "min_era": "Vila",
+    "probability": 0.05,
+    "weight": 0.7,
+    "conditions": { "max_happiness": 40 },
+    "immediate_effects": { "loyalty": -25, "happiness": -10 }
+  },
+  {
+    "id": "bandit_raid",
+    "title": "Ataque de Bandidos",
+    "description": "Bandidos atacaram na noite e saquearam os armazens.",
+    "min_era": "Aldeia",
+    "probability": 0.07,
+    "weight": 0.9,
+    "immediate_effects": { "gold": -40, "food": -25, "happiness": -15, "loyalty": -10 }
+  }
+]

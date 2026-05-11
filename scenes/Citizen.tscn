@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3 uid="uid://cityleader_citizen"]
+
+[ext_resource type="Script" path="res://scripts/citizen.gd" id="1_citizen"]
+
+[node name="Citizen" type="CharacterBody2D"]
+script = ExtResource("1_citizen")
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="."]
+path_desired_distance = 6.0
+target_desired_distance = 6.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -15)
+scale = Vector2(2.1, 2.1)

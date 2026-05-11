@@ -1,0 +1,226 @@
+[gd_scene load_steps=6 format=3 uid="uid://cityleader_hud"]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.105882, 0.0901961, 0.0784314, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.396078, 0.305882, 0.211765, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.0705882, 0.0666667, 0.0588235, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill"]
+bg_color = Color(0.592157, 0.756863, 0.372549, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
+bg_color = Color(0.231373, 0.164706, 0.105882, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.623529, 0.470588, 0.286275, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="TopBar" type="PanelContainer" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 14.0
+offset_top = 10.0
+offset_right = -286.0
+offset_bottom = 118.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="TopBar"]
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="Rows" type="VBoxContainer" parent="TopBar/Margin"]
+theme_override_constants/separation = 5
+
+[node name="Header" type="HBoxContainer" parent="TopBar/Margin/Rows"]
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="TopBar/Margin/Rows/Header"]
+unique_name_in_owner = true
+text = "City Leader"
+theme_override_colors/font_color = Color(1, 0.92549, 0.760784, 1)
+theme_override_font_sizes/font_size = 20
+
+[node name="MetaLabel" type="Label" parent="TopBar/Margin/Rows/Header"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "Ano 1  |  Turno 0  |  Era: Tribo"
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.839216, 0.8, 0.709804, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="NextTurnButton" type="Button" parent="TopBar/Margin/Rows/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(164, 36)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_button")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button")
+text = "Proximo Turno"
+
+[node name="ResourceGrid" type="GridContainer" parent="TopBar/Margin/Rows"]
+columns = 8
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 4
+
+[node name="PopulationName" type="Label" parent="TopBar/Margin/Rows/ResourceGrid"]
+text = "Populacao"
+theme_override_colors/font_color = Color(0.839216, 0.8, 0.709804, 1)
+
+[node name="PopulationValue" type="Label" parent="TopBar/Margin/Rows/ResourceGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(42, 0)
+text = "10"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="FoodName" type="Label" parent="TopBar/Margin/Rows/ResourceGrid"]
+text = "Comida"
+theme_override_colors/font_color = Color(0.839216, 0.8, 0.709804, 1)
+
+[node name="FoodBar" type="ProgressBar" parent="TopBar/Margin/Rows/ResourceGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(94, 15)
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill")
+value = 100.0
+show_percentage = false
+
+[node name="WaterName" type="Label" parent="TopBar/Margin/Rows/ResourceGrid"]
+text = "Agua"
+theme_override_colors/font_color = Color(0.839216, 0.8, 0.709804, 1)
+
+[node name="WaterBar" type="ProgressBar" parent="TopBar/Margin/Rows/ResourceGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(94, 15)
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill")
+value = 100.0
+show_percentage = false
+
+[node name="GoldName" type="Label" parent="TopBar/Margin/Rows/ResourceGrid"]
+text = "Ouro"
+theme_override_colors/font_color = Color(0.839216, 0.8, 0.709804, 1)
+
+[node name="GoldValue" type="Label" parent="TopBar/Margin/Rows/ResourceGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+text = "50"
+
+[node name="HappinessName" type="Label" parent="TopBar/Margin/Rows/ResourceGrid"]
+text = "Felicidade"
+theme_override_colors/font_color = Color(0.839216, 0.8, 0.709804, 1)
+
+[node name="HappinessBar" type="ProgressBar" parent="TopBar/Margin/Rows/ResourceGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(94, 15)
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill")
+value = 70.0
+show_percentage = false
+
+[node name="LoyaltyName" type="Label" parent="TopBar/Margin/Rows/ResourceGrid"]
+text = "Lealdade"
+theme_override_colors/font_color = Color(0.839216, 0.8, 0.709804, 1)
+
+[node name="LoyaltyBar" type="ProgressBar" parent="TopBar/Margin/Rows/ResourceGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(94, 15)
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill")
+value = 80.0
+show_percentage = false
+
+[node name="HealthName" type="Label" parent="TopBar/Margin/Rows/ResourceGrid"]
+text = "Saude"
+theme_override_colors/font_color = Color(0.839216, 0.8, 0.709804, 1)
+
+[node name="HealthBar" type="ProgressBar" parent="TopBar/Margin/Rows/ResourceGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(94, 15)
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill")
+value = 80.0
+show_percentage = false
+
+[node name="BottomRow" type="HBoxContainer" parent="TopBar/Margin/Rows"]
+theme_override_constants/separation = 12
+
+[node name="ObjectiveLabel" type="Label" parent="TopBar/Margin/Rows/BottomRow"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "Objetivo: alcance 50 habitantes para avancar"
+theme_override_colors/font_color = Color(1, 0.92549, 0.760784, 1)
+
+[node name="EraProgress" type="ProgressBar" parent="TopBar/Margin/Rows/BottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 18)
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill")
+value = 20.0
+show_percentage = false
+
+[node name="StatusLabel" type="Label" parent="TopBar/Margin/Rows/BottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+text = "Crises: nenhuma"
+theme_override_colors/font_color = Color(0.839216, 0.8, 0.709804, 1)
+
+[node name="HistoryPanel" type="PanelContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -272.0
+offset_top = 10.0
+offset_right = -14.0
+offset_bottom = 118.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="HistoryMargin" type="MarginContainer" parent="HistoryPanel"]
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="HistoryRows" type="VBoxContainer" parent="HistoryPanel/HistoryMargin"]
+theme_override_constants/separation = 4
+
+[node name="HistoryTitle" type="Label" parent="HistoryPanel/HistoryMargin/HistoryRows"]
+text = "Historico"
+theme_override_colors/font_color = Color(1, 0.92549, 0.760784, 1)
+theme_override_font_sizes/font_size = 13
+
+[node name="HistoryLabel" type="Label" parent="HistoryPanel/HistoryMargin/HistoryRows"]
+unique_name_in_owner = true
+text = ""
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.839216, 0.8, 0.709804, 1)
+theme_override_font_sizes/font_size = 11

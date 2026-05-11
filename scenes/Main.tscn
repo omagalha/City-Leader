@@ -1,0 +1,38 @@
+[gd_scene load_steps=9 format=3 uid="uid://cityleader_main"]
+
+[ext_resource type="Script" path="res://scripts/game_state.gd" id="1_state"]
+[ext_resource type="Script" path="res://scripts/turn_manager.gd" id="2_turn"]
+[ext_resource type="Script" path="res://scripts/event_system.gd" id="3_event_system"]
+[ext_resource type="Script" path="res://scripts/city_renderer.gd" id="4_city"]
+[ext_resource type="PackedScene" path="res://scenes/Citizen.tscn" id="5_citizen"]
+[ext_resource type="PackedScene" path="res://scenes/HUD.tscn" id="6_hud"]
+[ext_resource type="PackedScene" path="res://scenes/DecisionPanel.tscn" id="7_decision"]
+[ext_resource type="PackedScene" path="res://scenes/EventPopup.tscn" id="8_event_popup"]
+
+[node name="Main" type="Node"]
+
+[node name="GameState" type="Node" parent="."]
+script = ExtResource("1_state")
+
+[node name="EventSystem" type="Node" parent="."]
+script = ExtResource("3_event_system")
+
+[node name="TurnManager" type="Node" parent="."]
+script = ExtResource("2_turn")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Camera2D" type="Camera2D" parent="World"]
+position = Vector2(0, -28)
+zoom = Vector2(1.06, 1.06)
+enabled = true
+
+[node name="CityRenderer" type="Node2D" parent="World"]
+script = ExtResource("4_city")
+citizen_scene = ExtResource("5_citizen")
+
+[node name="HUD" parent="." instance=ExtResource("6_hud")]
+
+[node name="DecisionPanel" parent="." instance=ExtResource("7_decision")]
+
+[node name="EventPopup" parent="." instance=ExtResource("8_event_popup")]

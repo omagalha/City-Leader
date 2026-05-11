@@ -1,0 +1,134 @@
+[
+  {
+    "id": "water_source",
+    "title": "Fonte de Agua",
+    "description": "Sua tribo precisa de uma fonte de agua mais confiavel. O que voce decide?",
+    "eras": ["Tribo", "Aldeia"],
+    "options": [
+      {
+        "text": "Cavar um poco no centro da aldeia",
+        "hint": "Obra segura, mas exige recursos.",
+        "effects": { "water": 50, "gold": -20, "happiness": 10 },
+        "flavor": "O povo se reune ao redor do novo poco. A agua fresca traz alivio e um raro momento de confianca."
+      },
+      {
+        "text": "Migrar para perto do rio",
+        "hint": "Promissor, porem arriscado.",
+        "effects": { "water": 80, "food": 20, "happiness": 5, "population": -5 },
+        "flavor": "A mudanca foi cansativa e algumas familias ficaram para tras, mas o rio abre novas possibilidades.",
+        "consequence_event": "flood"
+      },
+      {
+        "text": "Nao fazer nada por enquanto",
+        "hint": "Evita custo imediato, mas passa inseguranca.",
+        "effects": { "happiness": -5 },
+        "flavor": "A ausencia de acao vira conversa baixa perto das fogueiras. Ninguem se rebela, mas poucos se sentem tranquilos."
+      }
+    ]
+  },
+  {
+    "id": "tax_collection",
+    "title": "Cobranca de Impostos",
+    "description": "Os cofres estao vazios. Voce precisa aumentar a arrecadacao.",
+    "eras": ["Aldeia", "Vila", "Cidade", "Reino"],
+    "options": [
+      {
+        "text": "Aumentar impostos em 5%",
+        "hint": "Medida direta, impopular entre todos.",
+        "effects": { "tax_rate": 0.05, "happiness": -10, "gold": 30 },
+        "flavor": "Os coletores voltam com bolsas mais pesadas, mas portas se fecham quando seus homens passam pelas ruas."
+      },
+      {
+        "text": "Taxar apenas os ricos",
+        "hint": "Agrada o povo, irrita quem tem influencia.",
+        "effects": { "gold": 60, "loyalty": -15, "happiness": 5 },
+        "flavor": "A praca celebra sua coragem. Nos saloes privados, nomes poderosos comecam a falar baixo demais.",
+        "consequence_event": "coup_attempt"
+      },
+      {
+        "text": "Reduzir gastos da corte",
+        "hint": "Menos dinheiro rapido, mais respeito publico.",
+        "effects": { "gold": 20, "happiness": 5, "loyalty": 5 },
+        "flavor": "A corte resmunga, mas o povo nota o gesto. A austeridade parece justa quando vem do alto."
+      }
+    ]
+  },
+  {
+    "id": "drought_response",
+    "title": "Resposta a Seca",
+    "description": "A seca esta castigando sua regiao. O povo esta com sede e fome.",
+    "eras": ["Tribo", "Aldeia", "Vila", "Cidade"],
+    "options": [
+      {
+        "text": "Racionar agua e comida",
+        "hint": "Sobrevive ao curto prazo, cobra paciencia.",
+        "effects": { "water": 30, "food": 20, "happiness": -20 },
+        "flavor": "As porcoes diminuem e a cidade segura o folego. A medida salva vidas, mas endurece os olhares."
+      },
+      {
+        "text": "Organizar expedicao para buscar agua",
+        "hint": "Aposta cara, com chance de virar lenda.",
+        "effects": { "gold": -50, "water": 80, "happiness": 5 },
+        "flavor": "Os exploradores retornam cobertos de poeira e trazendo historias de uma nascente escondida."
+      },
+      {
+        "text": "Pedir ajuda a cidades vizinhas",
+        "hint": "Alivio rapido, dependencia politica.",
+        "effects": { "water": 50, "food": 40, "loyalty": -10, "gold": -30 },
+        "flavor": "A ajuda chega antes do desespero virar tumulto. Ainda assim, alguns conselheiros perguntam qual sera o preco real."
+      }
+    ]
+  },
+  {
+    "id": "defense_or_growth",
+    "title": "Defesa ou Crescimento?",
+    "description": "Com recursos limitados, escolha entre fortalecer defesas ou expandir a cidade.",
+    "eras": ["Vila", "Cidade", "Reino"],
+    "options": [
+      {
+        "text": "Construir muralhas de protecao",
+        "hint": "Seguranca visivel, obra pesada.",
+        "effects": { "gold": -80, "loyalty": 15, "happiness": 5 },
+        "flavor": "As muralhas crescem pedra por pedra. O povo dorme melhor, mesmo ouvindo o eco das ferramentas."
+      },
+      {
+        "text": "Expandir campos de cultivo",
+        "hint": "Crescimento paciente, vulneravel a crises.",
+        "effects": { "gold": -40, "food": 60, "population": 20 },
+        "flavor": "Novos sulcos cortam a terra. A cidade parece maior antes mesmo das primeiras colheitas."
+      },
+      {
+        "text": "Investir em comercio",
+        "hint": "Lucro e movimento, menos controle.",
+        "effects": { "gold": 100, "happiness": 10 },
+        "flavor": "Mercadores chegam com rotas, fofocas e promessas. A cidade fica mais viva, e menos previsivel."
+      }
+    ]
+  },
+  {
+    "id": "plague_response",
+    "title": "Resposta a Epidemia",
+    "description": "Uma doenca esta se espalhando. Voce precisa agir rapido.",
+    "eras": ["Aldeia", "Vila", "Cidade", "Reino", "Metropole"],
+    "options": [
+      {
+        "text": "Isolar os doentes",
+        "hint": "Cruel para alguns, protetor para muitos.",
+        "effects": { "plague": false, "happiness": -15, "health": 20, "population": -10 },
+        "flavor": "As casas marcadas ficam silenciosas. A cidade se salva, mas nao sem lembrar quem pagou primeiro."
+      },
+      {
+        "text": "Chamar curandeiros e medicos",
+        "hint": "Cuidado amplo, custo alto.",
+        "effects": { "gold": -70, "health": 30, "happiness": 5 },
+        "flavor": "Curandeiros trabalham ate a madrugada. O medo continua, mas agora divide espaco com esperanca."
+      },
+      {
+        "text": "Rezar e esperar passar",
+        "hint": "Preserva recursos, entrega o destino ao tempo.",
+        "effects": { "health": -20, "population": -50, "happiness": -30 },
+        "flavor": "Os canticos sobem, mas a febre nao escuta. A fe conforta alguns e revolta outros."
+      }
+    ]
+  }
+]
