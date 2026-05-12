@@ -154,8 +154,11 @@ func _apply_building_support() -> void:
 		loyalty = clamp(loyalty + (tower_count * 0.8), 0.0, 100.0)
 
 func _check_era_advance() -> void:
+	if current_era == Era.METROPOLIS:
+		return
+
 	var next_era := current_era + 1
-	if next_era <= Era.METROPOLIS and population >= POP_TO_NEXT_ERA[current_era]:
+	if population >= POP_TO_NEXT_ERA[current_era]:
 		current_era = next_era as Era
 		emit_signal("era_changed", ERA_NAMES[current_era])
 
@@ -205,8 +208,8 @@ func apply_effects(effects: Dictionary) -> void:
 	if ended:
 		return
 
-	if "food" in effects: food = clamp(food + float(effects["food"]), 0.0, 9999.0)
-	if "water" in effects: water = clamp(water + float(effects["water"]), 0.0, 9999.0)
+	if "food" in effects: food = clamp(food + float(effects["food"]), 0.0, storage_capacity)
+	if "water" in effects: water = clamp(water + float(effects["water"]), 0.0, storage_capacity)
 	if "gold" in effects: gold = clamp(gold + float(effects["gold"]), 0.0, 999999.0)
 	if "happiness" in effects: happiness = clamp(happiness + float(effects["happiness"]), 0.0, 100.0)
 	if "loyalty" in effects: loyalty = clamp(loyalty + float(effects["loyalty"]), 0.0, 100.0)

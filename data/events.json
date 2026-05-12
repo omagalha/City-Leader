@@ -2,7 +2,7 @@
   {
     "id": "drought_begins",
     "title": "Seca Devastadora",
-    "description": "O ceu nao abre faz semanas. Os rios estao secando e a colheita esta comprometida.",
+    "description": "O céu não abre faz semanas. Os rios estão secando e a colheita está comprometida.",
     "min_era": "Tribo",
     "probability": 0.08,
     "weight": 1.0,
@@ -14,53 +14,15 @@
     "title": "As Chuvas Voltaram",
     "description": "As nuvens finalmente chegaram. O povo celebra nas ruas com a volta da chuva.",
     "min_era": "Tribo",
-    "probability": 0.15,
-    "weight": 1.5,
+    "probability": 0.20,
+    "weight": 2.0,
     "conditions": { "requires_drought": true },
     "immediate_effects": { "drought": false, "food": 30, "happiness": 15, "water": 50 }
   },
   {
-    "id": "great_harvest",
-    "title": "Colheita Abundante",
-    "description": "As condicoes foram perfeitas. Os celeiros estao cheios de comida.",
-    "min_era": "Tribo",
-    "probability": 0.12,
-    "weight": 1.2,
-    "immediate_effects": { "food": 80, "happiness": 10 }
-  },
-  {
-    "id": "new_settlers",
-    "title": "Novos Colonos Chegam",
-    "description": "Um grupo de familias de terras distantes quer se estabelecer em sua cidade.",
-    "min_era": "Tribo",
-    "probability": 0.11,
-    "weight": 1.4,
-    "immediate_effects": { "population": 15, "food": -20 }
-  },
-  {
-    "id": "festival",
-    "title": "Festival da Colheita",
-    "description": "O povo propoe um festival para celebrar os bons tempos.",
-    "min_era": "Tribo",
-    "probability": 0.09,
-    "weight": 1.1,
-    "conditions": { "min_happiness": 50 },
-    "immediate_effects": { "happiness": 20, "gold": -30, "loyalty": 10 }
-  },
-  {
-    "id": "plague_outbreak",
-    "title": "Surto de Doenca",
-    "description": "Uma doenca misteriosa esta se espalhando pela populacao.",
-    "min_era": "Aldeia",
-    "probability": 0.06,
-    "weight": 0.8,
-    "conditions": { "max_happiness": 70 },
-    "immediate_effects": { "plague": true, "health": -20, "happiness": -15 }
-  },
-  {
-    "id": "flood",
+    "id": "flood_begins",
     "title": "Enchente",
-    "description": "As chuvas excessivas inundaram os campos e algumas casas foram destruidas.",
+    "description": "As chuvas excessivas inundaram os campos e algumas casas foram destruídas.",
     "min_era": "Aldeia",
     "probability": 0.07,
     "weight": 0.9,
@@ -69,18 +31,48 @@
   },
   {
     "id": "flood_ends",
-    "title": "As Aguas Baixaram",
-    "description": "A enchente recuou. A lama ainda cobre os caminhos, mas os campos podem respirar outra vez.",
+    "title": "Águas Baixando",
+    "description": "As águas finalmente recuaram. O povo começa a reconstruir o que foi perdido.",
     "min_era": "Aldeia",
-    "probability": 0.18,
-    "weight": 1.4,
+    "probability": 0.25,
+    "weight": 2.0,
     "conditions": { "requires_flood": true },
-    "immediate_effects": { "flood": false, "food": 20, "happiness": 8 }
+    "immediate_effects": { "flood": false, "happiness": 10, "food": 15 }
+  },
+  {
+    "id": "plague_outbreak",
+    "title": "Surto de Doença",
+    "description": "Uma doença misteriosa está se espalhando pela população. Pessoas estão adoecendo.",
+    "min_era": "Aldeia",
+    "probability": 0.06,
+    "weight": 0.8,
+    "conditions": { "max_happiness": 70, "requires_plague": false },
+    "immediate_effects": { "plague": true, "health": -20, "happiness": -15 }
+  },
+  {
+    "id": "plague_ends",
+    "title": "Epidemia Controlada",
+    "description": "Os últimos doentes se recuperaram. A cidade respira aliviada.",
+    "min_era": "Aldeia",
+    "probability": 0.20,
+    "weight": 1.8,
+    "conditions": { "requires_plague": true },
+    "immediate_effects": { "plague": false, "health": 20, "happiness": 10 }
+  },
+  {
+    "id": "great_harvest",
+    "title": "Colheita Abundante",
+    "description": "As condições foram perfeitas. Os celeiros estão transbordando de comida.",
+    "min_era": "Tribo",
+    "probability": 0.12,
+    "weight": 1.2,
+    "conditions": { "requires_drought": false },
+    "immediate_effects": { "food": 80, "happiness": 10 }
   },
   {
     "id": "merchants_arrive",
     "title": "Mercadores Chegam",
-    "description": "Uma caravana de mercadores chegou oferecendo comercio e noticias do exterior.",
+    "description": "Uma caravana de mercadores chegou oferecendo comércio e notícias do exterior.",
     "min_era": "Aldeia",
     "probability": 0.10,
     "weight": 1.3,
@@ -89,7 +81,7 @@
   {
     "id": "coup_attempt",
     "title": "Tentativa de Golpe",
-    "description": "Um general ambicioso esta reunindo apoio para tomar o poder.",
+    "description": "Um general ambicioso está reunindo apoio para tomar o poder. Sua lealdade está em risco.",
     "min_era": "Vila",
     "probability": 0.05,
     "weight": 0.7,
@@ -97,12 +89,68 @@
     "immediate_effects": { "loyalty": -25, "happiness": -10 }
   },
   {
+    "id": "festival",
+    "title": "Festival da Colheita",
+    "description": "O povo propõe um festival para celebrar os bons tempos.",
+    "min_era": "Tribo",
+    "probability": 0.09,
+    "weight": 1.1,
+    "conditions": { "min_happiness": 50 },
+    "immediate_effects": { "happiness": 20, "gold": -30, "loyalty": 10 }
+  },
+  {
+    "id": "fire_district",
+    "title": "Incêndio no Bairro",
+    "description": "Um incêndio está se alastrando. Casas estão sendo destruídas e o povo está em pânico.",
+    "min_era": "Vila",
+    "probability": 0.06,
+    "weight": 0.8,
+    "immediate_effects": { "happiness": -25, "population": -30, "gold": -50 }
+  },
+  {
+    "id": "new_settlers",
+    "title": "Novos Colonos Chegam",
+    "description": "Um grupo de famílias de terras distantes quer se estabelecer em sua cidade.",
+    "min_era": "Tribo",
+    "probability": 0.11,
+    "weight": 1.4,
+    "immediate_effects": { "population": 15, "food": -20 }
+  },
+  {
     "id": "bandit_raid",
     "title": "Ataque de Bandidos",
-    "description": "Bandidos atacaram na noite e saquearam os armazens.",
+    "description": "Bandidos atacaram na noite. Saquearam os armazéns e fugiram antes do amanhecer.",
     "min_era": "Aldeia",
     "probability": 0.07,
     "weight": 0.9,
     "immediate_effects": { "gold": -40, "food": -25, "happiness": -15, "loyalty": -10 }
+  },
+  {
+    "id": "religious_movement",
+    "title": "Movimento Religioso",
+    "description": "Um líder espiritual carismático está ganhando seguidores.",
+    "min_era": "Aldeia",
+    "probability": 0.08,
+    "weight": 1.0,
+    "immediate_effects": { "loyalty": 5 }
+  },
+  {
+    "id": "water_spring_found",
+    "title": "Nascente Descoberta",
+    "description": "Exploradores encontraram uma nascente de água fresca próxima à cidade.",
+    "min_era": "Tribo",
+    "probability": 0.09,
+    "weight": 1.2,
+    "conditions": { "requires_drought": false },
+    "immediate_effects": { "water": 60, "happiness": 8 }
+  },
+  {
+    "id": "harsh_winter",
+    "title": "Inverno Rigoroso",
+    "description": "O frio intenso reduziu a produção de alimentos e adoeceu parte da população.",
+    "min_era": "Aldeia",
+    "probability": 0.08,
+    "weight": 0.9,
+    "immediate_effects": { "food": -35, "health": -10, "happiness": -8 }
   }
 ]

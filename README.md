@@ -1,117 +1,181 @@
-# CityLeader
+# 🏙️ CityLeader
 
-Jogo de liderança civilizacional em Godot 4. Você é o líder — toma decisões, gerencia recursos e guia sua civilização da Tribo até a Metrópole (ou vê tudo desmoronar).
+> *Da fogueira à metrópole — cada decisão molda o destino da sua civilização.*
 
----
-
-## Como rodar
-
-1. Abra o Godot 4
-2. Importe esta pasta como projeto
-3. Abra `scenes/Main.tscn` e rode (F5)
+**CityLeader** é um jogo de simulação e liderança civilizacional em Godot 4.
+Você não constrói — você **governa**. Tome decisões, gerencie recursos, lide com crises e veja sua civilização crescer (ou ruir) em tempo real.
 
 ---
 
-## Estrutura de arquivos
+## 🎮 Visão do Jogo
 
-```
-CityLeader/
-├── scenes/
-│   ├── Main.tscn           ← cena raiz com todos os nós conectados
-│   ├── HUD.tscn            ← barras de recursos, histórico, botões
-│   ├── DecisionPanel.tscn  ← painel de decisões do jogador
-│   ├── EventPopup.tscn     ← popup de eventos
-│   ├── GameOverPanel.tscn  ← tela de fim de jogo
-│   ├── RainOverlay.tscn    ← chuva com partículas (ativa em enchente)
-│   └── Citizen.tscn        ← cidadão com Sprite2D + NavigationAgent2D
-│
-├── scripts/
-│   ├── game_state.gd         ← recursos, eras, game over
-│   ├── turn_manager.gd       ← fluxo de turnos, eventos, decisões
-│   ├── event_system.gd       ← sorteio ponderado, eventos agendados
-│   ├── city_renderer.gd      ← visual da cidade, modo construção, grid
-│   ├── building_placement.gd ← sistema de grid para posicionamento
-│   ├── citizen.gd            ← estados: IDLE, WALKING, FLEEING, CELEBRATING
-│   ├── hud.gd                ← atualiza HUD, histórico de turnos
-│   ├── decision_panel.gd     ← exibe e resolve decisões
-│   ├── event_popup.gd        ← popup com timer
-│   ├── rain_overlay.gd       ← chuva com intensidade dinâmica
-│   └── save_manager.gd       ← save/load (em desenvolvimento)
-│
-└── data/
-	├── events.json    ← eventos: seca, enchente, epidemia, mercadores...
-	└── decisions.json ← decisões por era: impostos, defesa, epidemia...
-```
+A ideia central é uma mistura de:
+
+- **Cities Skylines** — cidade viva, cidadãos se movendo, construções surgindo, você observa e intervém
+- **Crusader Kings** — decisões com consequências duradouras, facções, traições, legado
+- **Reigns** — cada escolha tem peso, nada é neutro
+
+Você começa como líder de uma pequena tribo. Ninguém te pergunta se quer ser rei — você simplesmente é o mais forte. A partir daí, cada turno traz eventos, crises e decisões que moldam o futuro da sua civilização.
+
+**Não é um jogo de cliques.** A cidade respira sozinha. Você assiste, intervém quando necessário, e convive com as consequências do que escolheu — ou deixou de escolher.
 
 ---
 
-## Loop do jogo
+## 🗺️ Progressão de Eras
 
-```
-Jogador aperta "Próximo Turno"
-		↓
-TurnManager.next_turn()
-		↓
-GameState.advance_turn()   ← produção, crescimento, felicidade
-		↓
-EventSystem.roll_event()   ← evento aleatório ponderado por era
-		↓
-EventSystem.get_decision() ← decisão para o jogador responder
-		↓
-Jogador escolhe uma opção
-		↓
-GameState.apply_effects()  ← consequências aplicadas aos recursos
-		↓
-HUD + CityRenderer atualizam
-		↓
-Verifica game over ou avanço de era
-```
+| Era | Pop. mínima | O que muda |
+|---|---|---|
+| 🔥 Tribo | 50 | Fogueira, cabanas, sobrevivência básica |
+| 🏡 Aldeia | 200 | Casas, poço, primeiras fazendas |
+| 🏘️ Vila | 1.000 | Mercado, armazém, comércio |
+| 🏛️ Cidade | 5.000 | Prefeitura, aqueduto, impostos |
+| 👑 Reino | 20.000 | Castelo, porto, diplomacia |
+| 🌆 Metrópole | 100.000 | Torres, fábricas, política complexa |
+
+Cada era adiciona prédios novos com **animação de construção** — andaime, trabalhadores ao redor, e o prédio surgindo do zero.
 
 ---
 
-## Progressão de eras
+## ⚙️ Sistemas Implementados
 
-| Era       | Pop. mínima | Prédios adicionados                   |
-|-----------|-------------|---------------------------------------|
-| Tribo     | 50          | Fogueira, cabanas                     |
-| Aldeia    | 200         | Casas, poço, fazendas                 |
-| Vila      | 1.000       | Mercado, armazém                      |
-| Cidade    | 5.000       | Prefeitura, quartel                   |
-| Reino     | 20.000      | Castelo, porto                        |
-| Metrópole | 100.000     | Torres, fábrica                       |
+### Recursos
+- **Comida** — produzida nas fazendas, consome por habitante por turno
+- **Água** — essencial, afetada por secas e enchentes
+- **Ouro** — gerado pelos impostos e comércio
+- **Felicidade** — cai com impostos altos, sobe com festivais
+- **Lealdade** — baixa → risco de golpe de estado
+- **Saúde** — afetada por epidemias, melhorada por Postos
 
-A cidade é construída de forma acumulativa — cada era adiciona ao que já existe. Prédios colocados pelo jogador persistem entre eras.
-
----
-
-## Modo construção
-
-O jogador pode construir prédios extras usando ouro. O sistema usa um grid de 32×32px para posicionamento.
-
-Buildáveis disponíveis:
+### Construção pelo jogador
+Três tipos de estruturas compráveis com ouro:
 - **Posto** — +saúde por turno, reduz dano de epidemia
 - **Torre** — +lealdade por turno, reduz risco de golpe
 - **Base** — +comida, +água, +ouro e +armazenamento
 
-Controles no modo construção:
-- `Clique esquerdo` — colocar prédio
-- `TAB` — trocar tipo de prédio
-- `ESC` ou `Clique direito` — sair do modo construção
+### Tempo real com pausas
+- **4 velocidades:** Manual, 1×, 2×, 3×
+- Pausa automática quando uma decisão é apresentada
+- Retoma após o jogador escolher
+
+### Cidadãos vivos
+- Cada cidadão tem um **papel** (fazendeiro, comerciante, soldado, etc.)
+- Caminham até prédios reais e "trabalham" por alguns segundos
+- Reagem ao estado da cidade: fogem em enchente, celebram quando felizes
+
+### Construção automática por era
+- Ao avançar de era, prédios novos surgem com animação
+- Fase 1: andaime com trabalhadores ao redor
+- Fase 2: prédio cresce do chão com easing suave
+- Fase 3: flash dourado + partículas de celebração
 
 ---
 
-## Condições de game over
+## 📋 Decisões e Eventos
 
-- População chega a 0
-- Lealdade chega a 0 (golpe de estado)
-- Água chega a 0 com mais de 10 habitantes
+### Decisões (por era)
+Cada decisão tem 3 opções com efeitos e consequências encadeadas.
+Exemplos:
+- Como responder a uma seca
+- Aumentar impostos ou cortar gastos
+- Apoiar ou suprimir um movimento religioso
+- Lançar guerra ou negociar paz
+
+### Eventos automáticos
+Disparados com peso e condições por era:
+- Seca, enchente, epidemia (com início E fim)
+- Colheita abundante, mercadores, novos colonos
+- Tentativa de golpe, ataque de bandidos, incêndio
+- Inverno rigoroso, nascente descoberta, festival
 
 ---
 
-## O que falta / próximos passos
+## 🚧 Em Desenvolvimento
 
-- [ ] Save/load completo (`save_manager.gd` precisa de `get_save_data` / `load_save_data` em `game_state.gd`)
-- [ ] Enchente nunca termina — falta evento `flood_ends`
-- [ ] Decisões aparecem todo turno sem cooldown
-- [ ] Expansão do mapa por era (fundação já existe em `building_placement.gd`)
-- [ ] Remoção de cidadãos quando população cai
+- [ ] **Câmera livre** — zoom e pan estilo Cities Skylines
+- [ ] **Painel de construção visual** — cards com preview, custo e efeito
+- [ ] **Eventos visuais na cidade** — fumaça em prédio, multidão, chuva real
+- [ ] **Facções com memória** — grupos que lembram suas decisões passadas
+- [ ] **Árvore tecnológica** — desbloqueios por era
+- [ ] **Legado intergeracional** — decisões de agora afetam 15 turnos depois
+- [ ] **Tela de game over com resumo** — era alcançada, causa, duração
+- [ ] **Tutorial guiado** — primeiros 3 turnos roteirizados
+- [ ] **Som ambiente por era** — tribal → medieval → moderno
+- [ ] **Export pra web** — jogar no navegador
+
+---
+
+## 🗂️ Estrutura do Projeto
+
+```
+CityLeader/
+├── scenes/
+│   ├── Main.tscn               ← cena raiz
+│   ├── HUD.tscn                ← recursos, histórico, botões
+│   ├── DecisionPanel.tscn      ← painel de decisões
+│   ├── EventPopup.tscn         ← popup de eventos
+│   ├── GameOverPanel.tscn      ← tela de fim de jogo
+│   ├── RainOverlay.tscn        ← chuva com partículas
+│   └── Citizen.tscn            ← cidadão com NavigationAgent2D
+│
+├── scripts/
+│   ├── game_state.gd           ← recursos, eras, game over
+│   ├── turn_manager.gd         ← tempo real, velocidades, decisões
+│   ├── event_system.gd         ← eventos ponderados por era
+│   ├── city_renderer.gd        ← visual, prédios, modo construção
+│   ├── building_placement.gd   ← grid 32×32 de posicionamento
+│   ├── building_construction.gd← animação de construção
+│   ├── construction_queue.gd   ← fila de construções por era
+│   ├── citizen.gd              ← estados e comportamentos
+│   ├── citizen_manager.gd      ← coordena cidadãos e destinos
+│   ├── hud.gd                  ← atualiza HUD e histórico
+│   ├── decision_panel.gd       ← exibe e resolve decisões
+│   ├── event_popup.gd          ← popup com timer
+│   ├── rain_overlay.gd         ← chuva dinâmica
+│   └── save_manager.gd         ← save/load em JSON
+│
+└── data/
+    ├── events.json             ← banco de eventos
+    └── decisions.json          ← banco de decisões por era
+```
+
+---
+
+## 🔧 Como Rodar
+
+1. Abra o **Godot 4**
+2. Importe esta pasta como projeto
+3. Abra `scenes/Main.tscn`
+4. Rode com **F5**
+
+**Editor recomendado:** VS Code com extensão `godot-tools`
+
+---
+
+## 📦 Assets Utilizados
+
+- **[Kenney Tiny Town](https://kenney.nl/assets/tiny-town)** — sprites de prédios (CC0)
+- **[Kenney Tiny Dungeon](https://kenney.nl/assets/tiny-dungeon)** — sprites extras (CC0)
+- **[Kenney Tower Defense](https://kenney.nl/assets/tower-defense-top-down)** — estruturas do jogador (CC0)
+
+---
+
+## 🔗 Referências e Inspirações
+
+| Projeto | Por quê |
+|---|---|
+| [KenneyNL/Starter-Kit-City-Builder](https://github.com/KenneyNL/Starter-Kit-City-Builder) | Painel de construção e estrutura base |
+| [limbonaut/limboai](https://github.com/limbonaut/limboai) | Behavior trees para cidadãos |
+| [cng6sk/Godot-TopDown-Camera2d](https://github.com/cng6sk/Godot-TopDown-Camera2d) | Câmera top-down com zoom e pan |
+| [baiduwen3/ProCam2D](https://github.com/baiduwen3/ProCam2D_Godot4.x) | Screen shake em eventos dramáticos |
+| [Citybound](https://github.com/citybound/citybound) | Referência arquitetural de simulação |
+| [micropolisJS](https://github.com/graememcc/micropolisJS) | SimCity original como referência de design |
+
+---
+
+## 🤝 Contribuição
+
+Projeto pessoal em desenvolvimento ativo. Issues e sugestões são bem-vindas.
+
+---
+
+*Feito com Godot 4 + GDScript*

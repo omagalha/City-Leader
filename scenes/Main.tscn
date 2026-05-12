@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://cityleader_main"]
+[gd_scene load_steps=16 format=3 uid="uid://cityleader_main"]
 
 [ext_resource type="Script" path="res://scripts/game_state.gd" id="1_state"]
 [ext_resource type="Script" path="res://scripts/turn_manager.gd" id="2_turn"]
@@ -11,6 +11,10 @@
 [ext_resource type="Script" path="res://scripts/save_manager.gd" id="9_save"]
 [ext_resource type="PackedScene" path="res://scenes/GameOverPanel.tscn" id="10_game_over"]
 [ext_resource type="PackedScene" path="res://scenes/RainOverlay.tscn" id="11_rain"]
+[ext_resource type="Script" path="res://scripts/citizen_manager.gd" id="12_citizen_manager"]
+[ext_resource type="Script" path="res://scripts/world_camera.gd" id="13_camera"]
+[ext_resource type="Script" path="res://scripts/crisis_manager.gd" id="14_crisis_manager"]
+[ext_resource type="Script" path="res://scripts/building_info_panel.gd" id="15_building_info"]
 
 [node name="Main" type="Node"]
 
@@ -26,12 +30,22 @@ script = ExtResource("2_turn")
 [node name="SaveManager" type="Node" parent="."]
 script = ExtResource("9_save")
 
+[node name="CitizenManager" type="Node" parent="."]
+script = ExtResource("12_citizen_manager")
+
+[node name="CrisisManager" type="Node" parent="."]
+script = ExtResource("14_crisis_manager")
+
+[node name="BuildingInfoPanel" type="CanvasLayer" parent="."]
+script = ExtResource("15_building_info")
+
 [node name="World" type="Node2D" parent="."]
 
 [node name="Camera2D" type="Camera2D" parent="World"]
 position = Vector2(0, -28)
 zoom = Vector2(1.06, 1.06)
 enabled = true
+script = ExtResource("13_camera")
 
 [node name="CityRenderer" type="Node2D" parent="World"]
 script = ExtResource("4_city")

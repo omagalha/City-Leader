@@ -1,6 +1,8 @@
 extends Node2D
 
 signal build_mode_changed(enabled: bool)
+signal buildable_changed(index: int, data: Dictionary)
+signal building_selected(building: Node2D)
 
 @export var citizen_scene: PackedScene
 
@@ -9,6 +11,7 @@ const TOWN_TILES := "res://assets/game/tiny-town/tile_%04d.png"
 const DUNGEON_TILES := "res://assets/game/tiny-dungeon/tile_%04d.png"
 const TOWER_DEFENSE_TILES := "res://assets/imported/buildings/tower_defense/png/Retina/towerDefense_tile%03d.png"
 const BuildingPlacementScript = preload("res://scripts/building_placement.gd")
+const ConstructionQueueScript = preload("res://scripts/construction_queue.gd")
 const BUILD_COST := 15.0
 const BUILD_FOOTPRINT := Vector2i(2, 2)
 const BUILD_CELL_SIZE := Vector2i(32, 32)
@@ -19,6 +22,7 @@ var walkable_points: Array[Vector2] = []
 var city_bounds := Rect2(Vector2(-420, -190), Vector2(840, 380))
 var texture_cache: Dictionary = {}
 var buildings_root: Node2D
+var construction_queue
 var placement_grid
 var placement_preview: Node2D
 var placement_preview_cell := Vector2i.ZERO
@@ -26,9 +30,9 @@ var visual_era := "Tribo"
 var build_mode := false
 var buildable_index := 0
 var buildables := [
-	{"name": "Posto", "tile": 249, "footprint": BUILD_FOOTPRINT, "scale": 0.46, "gold_cost": BUILD_COST, "effect": "+1.2 saude por turno; reduz dano de epidemia"},
-	{"name": "Torre", "tile": 250, "footprint": BUILD_FOOTPRINT, "scale": 0.46, "gold_cost": BUILD_COST, "effect": "+0.8 lealdade por turno; reduz risco de golpe"},
-	{"name": "Base", "tile": 180, "footprint": BUILD_FOOTPRINT, "scale": 0.46, "gold_cost": BUILD_COST, "effect": "+1.4 comida, +0.6 agua, +0.8 ouro e +120 armazenamento"}
+	{"name": "Posto", "tile": 249, "footprint": BUILD_FOOTPRINT, "scale": 0.46, "gold_cost": BUILD_COST, "effect": "+1.2 saude por turno; reduz dano de epidemia", "role": "Saude"},
+	{"name": "Torre", "tile": 250, "footprint": BUILD_FOOTPRINT, "scale": 0.46, "gold_cost": BUILD_COST, "effect": "+0.8 lealdade por turno; reduz risco de golpe", "role": "Defesa"},
+	{"name": "Base", "tile": 180, "footprint": BUILD_FOOTPRINT, "scale": 0.46, "gold_cost": BUILD_COST, "effect": "+1.4 comida, +0.6 agua, +0.8 ouro e +120 armazenamento", "role": "Producao"}
 ]
 
 @onready var game_state = get_tree().get_first_node_in_group("game_state")
@@ -40,6 +44,9 @@ func _ready() -> void:
 	buildings_root = Node2D.new()
 	buildings_root.name = "Buildings"
 	add_child(buildings_root)
+	construction_queue = ConstructionQueueScript.new()
+	construction_queue.name = "ConstructionQueue"
+	add_child(construction_queue)
 	_setup_placement_grid()
 	_build_placement_preview()
 
@@ -128,28 +135,164 @@ func _generate_walkable_points() -> void:
 func get_random_walkable_point() -> Vector2:
 	return walkable_points.pick_random() if not walkable_points.is_empty() else Vector2.ZERO
 
+func get_crisis_position(crisis_type: String, event_id: String = "") -> Vector2:
+	var preferred_types := _preferred_buildings_for_crisis(crisis_type, event_id)
+	var candidates := buildings.filter(func(building):
+		return is_instance_valid(building) and _building_matches_any_type(building, preferred_types)
+	)
+	if candidates.is_empty():
+		candidates = buildings.filter(func(building): return is_instance_valid(building) and not building.name.begins_with("Player_"))
+	if not candidates.is_empty():
+		return candidates.pick_random().global_position + Vector2(randf_range(-18.0, 18.0), randf_range(-8.0, 12.0))
+
+	match crisis_type:
+		"flood":
+			return Vector2(randf_range(city_bounds.position.x + 80.0, city_bounds.end.x - 80.0), 130.0)
+		"drought":
+			return Vector2(randf_range(-280.0, 280.0), randf_range(40.0, 120.0))
+		"bandit":
+			return Vector2(city_bounds.position.x + 24.0, randf_range(city_bounds.position.y + 40.0, city_bounds.end.y - 80.0))
+		_:
+			return get_random_walkable_point()
+
+func _preferred_buildings_for_crisis(crisis_type: String, event_id: String) -> Array[String]:
+	match crisis_type:
+		"fire":
+			return ["Casa", "Cabana", "Mercado", "Armazem"]
+		"flood":
+			return ["Fazenda", "Porto", "Poco"]
+		"plague":
+			return ["Casa", "Cabana", "Mercado", "Posto"]
+		"drought":
+			return ["Fazenda", "Poco"]
+		"bandit":
+			return ["Armazem", "Mercado", "Porto"]
+		"coup":
+			return ["Prefeitura", "Quartel", "Castelo", "Torre"]
+		"positive":
+			return ["Mercado", "Prefeitura", "Fogueira"]
+		_:
+			if event_id.contains("harvest"):
+				return ["Fazenda", "Armazem"]
+			return []
+
+func _building_matches_any_type(building: Node2D, preferred_types: Array[String]) -> bool:
+	if preferred_types.is_empty():
+		return false
+	var building_type := _building_type(building)
+	return preferred_types.any(func(type_name): return building_type.begins_with(type_name))
+
+func _building_type(building: Node2D) -> String:
+	if building.has_meta("building_type"):
+		return str(building.get_meta("building_type"))
+	var parts := building.name.split("_")
+	if parts.size() >= 2 and parts[0] == "Player":
+		return parts[1]
+	return parts[0] if parts.size() > 0 else ""
+
 func _rebuild_city_for_era(era: String) -> void:
 	visual_era = era
 	for building in buildings:
-		if not building.name.begins_with("Player_"):
+		if is_instance_valid(building) and not building.name.begins_with("Player_"):
 			building.queue_free()
-	buildings = buildings.filter(func(building): return building.name.begins_with("Player_"))
+	buildings = buildings.filter(func(building): return is_instance_valid(building) and building.name.begins_with("Player_"))
+	for child in buildings_root.get_children():
+		if child.has_signal("construction_complete"):
+			child.queue_free()
 	if placement_grid:
 		placement_grid.occupied_cells.clear()
 		for building in buildings:
 			_occupy_building_node(building)
-	_build_era_city("Tribo")
-	if _era_index(era) >= _era_index("Aldeia"):
-		_build_era_city("Aldeia")
-	if _era_index(era) >= _era_index("Vila"):
-		_build_era_city("Vila")
-	if _era_index(era) >= _era_index("Cidade"):
-		_build_era_city("Cidade")
-	if _era_index(era) >= _era_index("Reino"):
-		_build_era_city("Reino")
-	if _era_index(era) >= _era_index("Metropole"):
-		_build_era_city("Metropole")
+	if construction_queue:
+		construction_queue.clear()
+	_enqueue_era_buildings(era)
 	queue_redraw()
+
+func _enqueue_era_buildings(era: String) -> void:
+	if not construction_queue:
+		_build_era_city("Tribo")
+		if _era_index(era) >= _era_index("Aldeia"):
+			_build_era_city("Aldeia")
+		if _era_index(era) >= _era_index("Vila"):
+			_build_era_city("Vila")
+		if _era_index(era) >= _era_index("Cidade"):
+			_build_era_city("Cidade")
+		if _era_index(era) >= _era_index("Reino"):
+			_build_era_city("Reino")
+		if _era_index(era) >= _era_index("Metropole"):
+			_build_era_city("Metropole")
+		return
+
+	var layouts := _era_layouts()
+	var era_order := ["Tribo", "Aldeia", "Vila", "Cidade", "Reino", "Metropole"]
+	var current_index := era_order.find(era)
+	if current_index < 0:
+		current_index = 0
+
+	if current_index == 0:
+		construction_queue.enqueue_era_buildings("Tribo", layouts["Tribo"])
+	else:
+		for i in range(current_index):
+			var past_era: String = era_order[i]
+			if layouts.has(past_era):
+				_place_buildings(layouts[past_era])
+		if layouts.has(era):
+			construction_queue.enqueue_era_buildings(era, layouts[era])
+
+	_spawn_citizens(_citizens_for_era(era))
+
+func _era_layouts() -> Dictionary:
+	return {
+		"Tribo": [
+			{"type": "Fogueira", "pos": Vector2(0, 0)},
+			{"type": "Cabana", "pos": Vector2(-96, 42)},
+			{"type": "Cabana", "pos": Vector2(88, 34)},
+			{"type": "Cabana", "pos": Vector2(-42, -66)}
+		],
+		"Aldeia": [
+			{"type": "Casa", "pos": Vector2(-184, -36)},
+			{"type": "Casa", "pos": Vector2(154, -42)},
+			{"type": "Poco", "pos": Vector2(-4, 54)},
+			{"type": "Fazenda", "pos": Vector2(214, 78)},
+			{"type": "Fazenda", "pos": Vector2(-245, 82)}
+		],
+		"Vila": [
+			{"type": "Mercado", "pos": Vector2(0, -48)},
+			{"type": "Armazem", "pos": Vector2(-260, -42)},
+			{"type": "Casa", "pos": Vector2(260, -42)}
+		],
+		"Cidade": [
+			{"type": "Prefeitura", "pos": Vector2(0, -148)},
+			{"type": "Quartel", "pos": Vector2(250, -118)},
+			{"type": "Armazem", "pos": Vector2(-250, -118)}
+		],
+		"Reino": [
+			{"type": "Castelo", "pos": Vector2(0, -198)},
+			{"type": "Porto", "pos": Vector2(320, 102)}
+		],
+		"Metropole": [
+			{"type": "Torre", "pos": Vector2(-126, -205)},
+			{"type": "Torre", "pos": Vector2(104, -205)},
+			{"type": "Fabrica", "pos": Vector2(272, 28)}
+		]
+	}
+
+func _citizens_for_era(era: String) -> int:
+	match era:
+		"Tribo":
+			return 5
+		"Aldeia":
+			return 10
+		"Vila":
+			return 20
+		"Cidade":
+			return 35
+		"Reino":
+			return 50
+		"Metropole":
+			return 60
+		_:
+			return 5
 
 func _build_era_city(era: String) -> void:
 	match era:
@@ -211,6 +354,7 @@ func _place_buildings(layout: Array) -> void:
 		building.set_meta("footprint", Vector2i(2, 2))
 		buildings_root.add_child(building)
 		buildings.append(building)
+		_prepare_building_interaction(building)
 		_occupy_building_node(building)
 
 func _make_kenney_building(label_text: String) -> Node2D:
@@ -338,6 +482,25 @@ func set_build_mode(enabled: bool) -> void:
 		placement_preview.visible = enabled
 	queue_redraw()
 	build_mode_changed.emit(enabled)
+	buildable_changed.emit(buildable_index, buildables[buildable_index])
+
+func get_buildable_options() -> Array:
+	return buildables.duplicate(true)
+
+func get_selected_buildable_index() -> int:
+	return buildable_index
+
+func get_tower_defense_texture(tile_index: int) -> Texture2D:
+	return _tower_defense_texture(tile_index)
+
+func select_buildable(index: int) -> void:
+	if index < 0 or index >= buildables.size():
+		return
+	buildable_index = index
+	_refresh_placement_preview_sprite()
+	if build_mode:
+		_update_placement_preview()
+	buildable_changed.emit(buildable_index, buildables[buildable_index])
 
 func _setup_placement_grid() -> void:
 	placement_grid = BuildingPlacementScript.new()
@@ -411,7 +574,16 @@ func _try_place_current_building() -> void:
 	building.set_meta("building_type", str(data["name"]))
 	buildings_root.add_child(building)
 	buildings.append(building)
+	_prepare_building_interaction(building)
 	_update_placement_preview()
+
+func register_completed_building(building: Node2D) -> void:
+	if not is_instance_valid(building):
+		return
+	if not buildings.has(building):
+		buildings.append(building)
+	_prepare_building_interaction(building)
+	_occupy_building_node(building)
 
 func _occupy_building_node(building: Node2D) -> void:
 	if not placement_grid:
@@ -435,6 +607,31 @@ func _make_tower_defense_building(data: Dictionary) -> Node2D:
 	node.add_child(sprite)
 	return node
 
+func _prepare_building_interaction(building: Node2D) -> void:
+	if not is_instance_valid(building) or building.has_node("InteractionArea"):
+		return
+
+	var area := Area2D.new()
+	area.name = "InteractionArea"
+	area.input_pickable = true
+	building.add_child(area)
+
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	var footprint: Vector2i = building.get_meta("footprint", Vector2i(2, 2))
+	shape.size = Vector2(max(56.0, footprint.x * 34.0), max(54.0, footprint.y * 34.0))
+	collision.shape = shape
+	collision.position = Vector2(0, -24)
+	area.add_child(collision)
+	area.input_event.connect(_on_building_input_event.bind(building))
+
+func _on_building_input_event(_viewport: Node, event: InputEvent, _shape_idx: int, building: Node2D) -> void:
+	if build_mode:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		building_selected.emit(building)
+		get_viewport().set_input_as_handled()
+
 func _tower_defense_texture(tile_index: int) -> Texture2D:
 	var key := "tower_defense_%d" % tile_index
 	if texture_cache.has(key):
@@ -455,9 +652,7 @@ func _cell_origin_for_position(world_position: Vector2, footprint: Vector2i) -> 
 	return center_cell - Vector2i(floori(footprint.x * 0.5), floori(footprint.y * 0.5))
 
 func _cycle_buildable() -> void:
-	buildable_index = (buildable_index + 1) % buildables.size()
-	_refresh_placement_preview_sprite()
-	_update_placement_preview()
+	select_buildable((buildable_index + 1) % buildables.size())
 
 func _draw_build_grid() -> void:
 	var cell_w := float(BUILD_CELL_SIZE.x)
